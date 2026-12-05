@@ -4,7 +4,7 @@ import { krogerEnabled } from '../lib/kroger.js';
 import { claudeEnabled } from '../lib/matcher.js';
 
 export default function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=3600');
+  res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     groups: ESSENTIALS.map((g) => ({ group: g.group, items: g.items.map(({ id, label }) => ({ id, label })) })),
     mode: { prices: krogerEnabled() ? 'live' : 'sample', matcher: claudeEnabled() ? 'claude' : 'rules' }
