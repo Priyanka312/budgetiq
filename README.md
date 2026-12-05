@@ -2,7 +2,7 @@
 
 **AI agents build the best grocery cart within your budget.**
 
-Pick your essentials, enter a budget and ZIP code, and BudgetIQ's agents compare nearby store prices and return the best carts that fit: best value, best quality within budget, and a 2-store split only when it really saves money.
+Pick your essentials and enter a budget, and BudgetIQ's agents compare real store prices and return the best carts that fit: best value, best quality within budget, and a 2-store split only when it really saves money.
 
 No sign-up for users. No dependencies to install.
 
@@ -11,7 +11,7 @@ No sign-up for users. No dependencies to install.
 ## How it works
 
 ```
-User picks items + budget + ZIP
+User picks items + budget
         │
         ▼
 1. Reading your list ............ plain code   (lib/pipeline.js)
@@ -34,7 +34,7 @@ Options screen → swap items → cart summary
 
 | | Trial mode (default) | Live mode |
 |---|---|---|
-| Prices | Built-in realistic sample stores | Kroger Public API, stores near the ZIP |
+| Prices | Built-in realistic sample stores | Kroger Public API, stores near `DEFAULT_ZIP` (45202) |
 | Matching | Keyword rules | Claude |
 | Keys needed | None | Kroger + Anthropic |
 

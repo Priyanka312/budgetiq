@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BudgetIQ · Groceries within budget</title>
-<meta name="description" content="Pick your grocery essentials, set a budget and ZIP. AI agents compare nearby store prices and build the best cart.">
+<meta name="description" content="Pick your grocery essentials and set a budget. AI agents compare nearby store prices and build the best cart.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
       <div class="hero-text">
         <span class="pill">Groceries · Budget · AI agents</span>
         <h1>Your essentials, under budget.</h1>
-        <p>Set a budget, tick what you need, add your ZIP. Our agents compare nearby store prices and hand you the best cart.</p>
+        <p>Set a budget and tick what you need. Our agents compare real store prices and hand you the best cart.</p>
       </div>
       <svg class="hero-art" width="300" height="200" viewBox="0 0 300 200" role="img" aria-label="Grocery bag of essentials with a price tag">
         <ellipse cx="150" cy="186" rx="118" ry="10" fill="#175536"/>
@@ -80,10 +80,6 @@
         </div>
       </div>
       <div class="field">
-        <label for="zip">Delivery ZIP code</label>
-        <input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 19104" autocomplete="postal-code">
-      </div>
-      <div class="field">
         <span class="label">Stores</span>
         <label class="check"><input type="checkbox" id="allowSplit" checked> Offer a 2-store split if it saves money</label>
       </div>
@@ -91,7 +87,7 @@
       <button type="submit" class="btn-main">Find best options
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5L14.5 9 10 13.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <p class="muted small" id="modeNote">No sign-up. Prices come from stores near your ZIP.</p>
+      <p class="muted small" id="modeNote">No sign-up. Real prices from nearby Kroger stores.</p>
     </aside>
   </form>
 </section>

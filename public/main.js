@@ -65,13 +65,11 @@
     syncQuick();
   });
   $('budget').addEventListener('input', () => { syncQuick(); $('formError').textContent = ''; });
-  $('zip').addEventListener('input', () => { $('formError').textContent = ''; });
 
   try {
     const saved = JSON.parse(localStorage.getItem('budgetiq') || 'null');
     if (saved) {
       if (saved.budget) $('budget').value = saved.budget;
-      if (saved.zip) $('zip').value = saved.zip;
       if (Array.isArray(saved.items)) state.picked = new Set(saved.items);
       if (Array.isArray(saved.extras)) state.extras = saved.extras;
     }
@@ -83,7 +81,7 @@
     state.mode = j.mode;
     renderGroups(j.groups);
     $('modeNote').textContent = j.mode.prices === 'live'
-      ? 'No sign-up. Live prices from Kroger-family stores near your ZIP; sample prices elsewhere.'
+      ? 'No sign-up. Real prices from nearby Kroger stores.'
       : 'No sign-up. Trial mode: prices are realistic samples, not live store prices.';
   }).catch(() => { $('groups').innerHTML = '<p class="error">Could not load the item list. Please refresh.</p>'; });
 
@@ -109,15 +107,13 @@
   $('planForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const budget = Number($('budget').value.replace(/[$,\s]/g, ''));
-    const zip = $('zip').value.trim();
     if (!state.picked.size && !state.extras.length) return ($('formError').textContent = 'Pick at least one item.');
     if (!Number.isFinite(budget) || budget < 5 || budget > 1000) return ($('formError').textContent = 'Enter a budget between $5 and $1,000.');
-    if (!/^\d{5}$/.test(zip)) return ($('formError').textContent = 'Enter a 5-digit US ZIP code.');
 
-    const body = { budget, zip, items: [...state.picked], extras: state.extras, allowSplit: $('allowSplit').checked };
-    try { localStorage.setItem('budgetiq', JSON.stringify({ budget, zip, items: body.items, extras: body.extras })); } catch { /* ignore */ }
+    const body = { budget, items: [...state.picked], extras: state.extras, allowSplit: $('allowSplit').checked };
+    try { localStorage.setItem('budgetiq', JSON.stringify({ budget, items: body.items, extras: body.extras })); } catch { /* ignore */ }
 
-    $('topNote').textContent = `${money(budget)} budget · ${body.items.length + body.extras.length} items · ZIP ${zip}`;
+    $('topNote').textContent = `${money(budget)} budget · ${body.items.length + body.extras.length} items`;
     $('agentError').textContent = '';
     $('backFromAgents').hidden = true;
     show('agents');
@@ -157,6 +153,10 @@
     o.total = (items + cents(o.deliveryTotal)) / 100;
     o.left = (cents(state.result.request.budget) - cents(o.total)) / 100;
   }
+  function storeList(r) {
+    const names = [...new Set([...r.options, ...(r.closest ? [r.closest] : [])].flatMap((o) => o.stores.map((s) => s.name)))];
+    return names.length ? names.join(', ') : 'nearby Kroger stores';
+  }
   function whereText(o) {
     const names = o.stores.map((s) => s.name).join(' + ');
     return `${names} · ${o.stores.length > 1 ? '2 deliveries' : 'one delivery'}`;
@@ -176,10 +176,10 @@
       $('resultTitle').textContent = 'No store near you carries everything on your list.';
     }
     $('resultSub').textContent = r.mode.fallback
-      ? `No Kroger-family store was found near ${r.request.zip}, so these are sample prices. Try a ZIP near a Kroger, Ralphs, Fred Meyer or Harris Teeter for live prices.`
+      ? 'The store connection is unavailable right now, so these are sample prices.'
       : sample
         ? 'Trial mode: realistic sample prices from sample stores.'
-        : 'Live prices from stores near you. Delivery fees are estimates.';
+        : `Real prices from ${storeList(r)}. Delivery fees are estimates.`;
 
     const cards = list.map((o, i) => `
       <button type="button" class="opt ${esc(o.kind)}" data-i="${i}" aria-pressed="${i === state.selected}">
