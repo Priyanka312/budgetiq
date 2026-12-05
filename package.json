@@ -1,0 +1,12 @@
+{
+  "name": "budgetiq",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI agents build the best grocery cart within your budget.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

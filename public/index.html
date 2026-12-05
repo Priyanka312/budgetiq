@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BudgetIQ · Groceries within budget</title>
+<meta name="description" content="Pick your grocery essentials, set a budget and ZIP. AI agents compare nearby store prices and build the best cart.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" id="home" aria-label="BudgetIQ home">
+    <img src="logo.svg" width="28" height="28" alt="">
+    <span>BudgetIQ</span>
+  </a>
+  <span class="top-note" id="topNote">AI agents shop within your budget</span>
+</header>
+
+<!-- 1 · Pick essentials -->
+<section id="view-start" class="view">
+  <div class="hero">
+    <div class="hero-in">
+      <div class="hero-text">
+        <span class="pill">Groceries · Budget · AI agents</span>
+        <h1>Your essentials, under budget.</h1>
+        <p>Set a budget, tick what you need, add your ZIP. Our agents compare nearby store prices and hand you the best cart.</p>
+      </div>
+      <svg class="hero-art" width="300" height="200" viewBox="0 0 300 200" role="img" aria-label="Grocery bag of essentials with a price tag">
+        <ellipse cx="150" cy="186" rx="118" ry="10" fill="#175536"/>
+        <rect x="196" y="60" width="26" height="70" rx="6" fill="#fff"/>
+        <rect x="196" y="52" width="26" height="14" rx="3" fill="#3FBF7F"/>
+        <rect x="200" y="84" width="18" height="18" rx="3" fill="#E6F2EA"/>
+        <path d="M150 46c12-22 30-24 38-18-8 4-16 14-22 26z" fill="#3FBF7F"/>
+        <path d="M150 46c-8-20-24-26-34-22 8 6 16 16 20 28z" fill="#2E8A5C"/>
+        <circle cx="112" cy="78" r="20" fill="#E8772E"/>
+        <circle cx="146" cy="70" r="22" fill="#C9632A"/>
+        <path d="M146 48c2-8 8-12 14-12" stroke="#3FBF7F" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="78" y="88" width="156" height="92" rx="10" fill="#F2E3C8"/>
+        <rect x="78" y="88" width="156" height="16" rx="6" fill="#E2CDA6"/>
+        <path d="M116 128h80" stroke="#C9AF80" stroke-width="3" stroke-linecap="round"/>
+        <g transform="rotate(-12 252 120)">
+          <rect x="228" y="100" width="62" height="38" rx="8" fill="#E8772E"/>
+          <circle cx="238" cy="119" r="4" fill="#1F6B45"/>
+          <text x="266" y="127" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="24" fill="#1E1006">$</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <form id="planForm" class="wrap two-col" novalidate>
+    <section class="card grow">
+      <div class="row-between">
+        <h2>Pick your essentials</h2>
+        <span class="muted" id="pickCount">0 selected</span>
+      </div>
+      <div id="groups" class="groups"><p class="muted">Loading items…</p></div>
+      <div class="field">
+        <label for="other">Something else? (optional)</label>
+        <div class="inline">
+          <input id="other" type="text" maxlength="40" placeholder="e.g. basmati rice, ghee" autocomplete="off">
+          <button type="button" class="btn-outline" id="addOther">Add item</button>
+        </div>
+        <div id="extras" class="chips"></div>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <h2>Your limits</h2>
+      <div class="field">
+        <label for="budget">Budget</label>
+        <div class="money"><span>$</span><input id="budget" type="text" inputmode="decimal" value="40" autocomplete="off"></div>
+        <div class="quick" id="quick">
+          <button type="button" data-v="25">$25</button>
+          <button type="button" data-v="40">$40</button>
+          <button type="button" data-v="60">$60</button>
+          <button type="button" data-v="100">$100</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="zip">Delivery ZIP code</label>
+        <input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 19104" autocomplete="postal-code">
+      </div>
+      <div class="field">
+        <span class="label">Stores</span>
+        <label class="check"><input type="checkbox" id="allowSplit" checked> Offer a 2-store split if it saves money</label>
+      </div>
+      <p class="error" id="formError" role="alert"></p>
+      <button type="submit" class="btn-main">Find best options
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5L14.5 9 10 13.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="muted small" id="modeNote">No sign-up. Prices come from stores near your ZIP.</p>
+    </aside>
+  </form>
+</section>
+
+<!-- 2 · Agents at work -->
+<section id="view-agents" class="view" hidden>
+  <div class="wrap narrow stack">
+    <div>
+      <h1 class="title">Our agents are shopping for you</h1>
+      <p class="lead">You can watch each step as it finishes.</p>
+    </div>
+    <ol class="card steps" id="steps" aria-live="polite"></ol>
+    <div class="progress-wrap">
+      <div class="row-between muted small"><span>Progress</span><span id="stepCount">Step 1 of 5</span></div>
+      <div class="bar"><div id="progress" style="width:4%"></div></div>
+    </div>
+    <p class="error" id="agentError" role="alert"></p>
+    <button type="button" class="btn-link" id="backFromAgents" hidden>Change my list</button>
+  </div>
+</section>
+
+<!-- 3 · Options -->
+<section id="view-results" class="view" hidden>
+  <div class="wrap stack">
+    <div>
+      <h1 class="title" id="resultTitle"></h1>
+      <p class="lead small" id="resultSub"></p>
+    </div>
+    <div class="options" id="options"></div>
+    <ul class="notes" id="notes"></ul>
+    <section class="card" id="cartCard">
+      <div class="row-between">
+        <h2 id="cartName"></h2>
+        <span class="muted" id="cartStore"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="cart">
+          <thead><tr><th>You asked for</th><th>Agent picked</th><th>Size</th><th class="num">Price</th><th>Swap</th></tr></thead>
+          <tbody id="cartRows"></tbody>
+        </table>
+      </div>
+      <div class="cart-foot">
+        <div class="budget">
+          <div class="row-between muted small"><span id="budgetLine"></span><span id="budgetOf"></span></div>
+          <div class="bar"><div id="budgetBar"></div></div>
+        </div>
+        <button type="button" class="btn-main" id="toCart">Go to cart</button>
+      </div>
+    </section>
+    <button type="button" class="btn-link" id="restart">Change budget or items</button>
+  </div>
+</section>
+
+<!-- 4 · Cart summary -->
+<section id="view-cart" class="view" hidden>
+  <div class="wrap narrow stack">
+    <h1 class="title">Your cart is ready</h1>
+    <section class="card">
+      <ul class="summary" id="summary"></ul>
+      <div class="sum-line"><span>Items</span><span id="sumItems"></span></div>
+      <div class="sum-line"><span>Delivery (estimate)</span><span id="sumDelivery"></span></div>
+      <div class="sum-line total"><span>Total</span><span id="sumTotal"></span></div>
+      <p class="muted small" id="sumLeft"></p>
+    </section>
+    <p class="notice">This is a trial: no order is placed and nothing is charged. Sending the cart to the store's checkout is the next step on our roadmap.</p>
+    <div class="inline">
+      <button type="button" class="btn-outline" id="backToOptions">Back to options</button>
+      <button type="button" class="btn-link" id="startOver">Start a new list</button>
+    </div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
