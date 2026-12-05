@@ -4,9 +4,9 @@
   "private": true,
   "description": "AI agents build the best grocery cart within your budget.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": { "node": "22.x" },
   "scripts": {
-    "dev": "node server.js",
+    "dev": "node dev-server.js",
     "test": "node --test test/*.test.js"
   }
 }

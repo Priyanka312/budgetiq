@@ -45,7 +45,7 @@ Each part switches on by itself as soon as its keys are added.
 Requires Node 20+.
 
 ```bash
-node server.js      # http://localhost:3000
+node dev-server.js  # http://localhost:3000
 npm test            # optimizer + workflow tests
 ```
 
@@ -69,7 +69,7 @@ api/plan.js     POST /api/plan – runs the workflow
 api/essentials.js  GET /api/essentials – item list + mode
 lib/            essentials, sample catalog, Kroger client, matcher agent, optimizer, pipeline
 test/           node:test tests
-server.js       local dev server (mirrors Vercel)
+dev-server.js   local dev server (mirrors Vercel)
 ```
 
 ## Roadmap

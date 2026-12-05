@@ -1,5 +1,5 @@
 // Local dev server: serves /public and runs /api/* the same way Vercel does.
-// Usage: node server.js   (then open http://localhost:3000)
+// Usage: node dev-server.js   (then open http://localhost:3000)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
