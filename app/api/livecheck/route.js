@@ -9,6 +9,26 @@ export async function GET(request) {
   const zip = /^\d{5}$/.test(q.get('zip') || '') ? q.get('zip') : (process.env.DEFAULT_ZIP || '45202');
   let step = 'keys';
   try {
+    if (q.get('n8n')) {
+      // Sends one test search to the n8n workflow and reports whether n8n answered.
+      step = 'n8n';
+      if (!process.env.N8N_WEBHOOK_URL) return Response.json({ ok: false, step, error: 'N8N_WEBHOOK_URL not set' });
+      const t = Date.now();
+      const res = await fetch(process.env.N8N_WEBHOOK_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ budget: 40, items: ['rice', 'milk', 'eggs'] }),
+        signal: AbortSignal.timeout(25_000)
+      });
+      const text = await res.text();
+      let j = null; try { j = JSON.parse(text); } catch { /* not JSON */ }
+      const d = Array.isArray(j) ? j[0] : j;
+      return Response.json({
+        ok: res.ok && Boolean(d?.steps), n8nStatus: res.status, seconds: (Date.now() - t) / 1000,
+        orchestrator: d?.orchestrator ?? null, prices: d?.mode?.prices ?? null,
+        options: (d?.options || []).map((o) => `${o.label}: $${o.total}`),
+        error: res.ok ? (d?.error || null) : text.slice(0, 300)
+      });
+    }
     if (q.get('full')) {
       step = 'full search';
       const t = Date.now();
