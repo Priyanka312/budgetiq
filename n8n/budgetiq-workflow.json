@@ -1,0 +1,79 @@
+{
+  "name": "BudgetIQ agents",
+  "nodes": [
+    {
+      "id": "a1f0c6d2-0001-4b6e-9a01-budgetiq0001",
+      "name": "Shopper request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "budgetiq",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "budgetiq",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1f0c6d2-0002-4b6e-9a01-budgetiq0002",
+      "name": "Read the list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0],
+      "parameters": {
+        "jsCode": "// Clean up the shopper's request before the agents run.\nconst b = $input.first().json.body || {};\nconst budget = Number(b.budget);\nconst items = Array.isArray(b.items) ? b.items.slice(0, 30) : [];\nconst extras = Array.isArray(b.extras) ? b.extras.slice(0, 5) : [];\nreturn [{ json: { budget, items, extras, allowSplit: b.allowSplit !== false, ...(b.zip ? { zip: String(b.zip) } : {}) } }];"
+      }
+    },
+    {
+      "id": "a1f0c6d2-0003-4b6e-9a01-budgetiq0003",
+      "name": "Run BudgetIQ agents",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://budgetiq-dynamite24.vercel.app/api/plan",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-budgetiq-direct", "value": "REPLACE_WITH_N8N_SHARED_SECRET" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": { "timeout": 25000 }
+      }
+    },
+    {
+      "id": "a1f0c6d2-0004-4b6e-9a01-budgetiq0004",
+      "name": "Label as n8n run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 0],
+      "parameters": {
+        "jsCode": "// Mark the result so the app knows n8n orchestrated this run.\nconst r = $input.first().json;\nreturn [{ json: { ...r, orchestrator: 'n8n' } }];"
+      }
+    },
+    {
+      "id": "a1f0c6d2-0005-4b6e-9a01-budgetiq0005",
+      "name": "Send carts back",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 0],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Shopper request": { "main": [[{ "node": "Read the list", "type": "main", "index": 0 }]] },
+    "Read the list": { "main": [[{ "node": "Run BudgetIQ agents", "type": "main", "index": 0 }]] },
+    "Run BudgetIQ agents": { "main": [[{ "node": "Label as n8n run", "type": "main", "index": 0 }]] },
+    "Label as n8n run": { "main": [[{ "node": "Send carts back", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

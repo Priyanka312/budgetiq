@@ -4,7 +4,9 @@
 
 Pick your essentials and enter a budget, and BudgetIQ's agents compare real store prices and return the best carts that fit: best value, best quality within budget, and a 2-store split only when it really saves money.
 
-No sign-up for users. No dependencies to install.
+No sign-up for users.
+
+**Stack:** Next.js 16 (App Router, React 19) on Vercel · Kroger Public API · optional Claude (product matcher) · optional n8n (workflow orchestration).
 
 ---
 
@@ -45,14 +47,19 @@ Each part switches on by itself as soon as its keys are added.
 Requires Node 20+.
 
 ```bash
-node dev-server.js  # http://localhost:3000
+npm install
+npm run dev         # http://localhost:3000
 npm test            # optimizer + workflow tests
 ```
+
+## Optional: run the workflow through n8n
+
+See [`n8n/README.md`](n8n/README.md). Import `n8n/budgetiq-workflow.json`, then set `N8N_WEBHOOK_URL` and `N8N_SHARED_SECRET` in Vercel.
 
 ## Deploy on Vercel (free)
 
 1. Sign in at vercel.com with GitHub, then click **Add New → Project** and import `budgetiq`.
-2. Leave the framework as **Other** and click **Deploy**. Your trial link is ready (trial mode).
+2. Click **Deploy** (`vercel.json` sets the framework to Next.js). Your trial link is ready (trial mode).
 3. To go live, open **Settings → Environment Variables**, add the keys from `.env.example`, then click **Redeploy**.
 
 ### Getting the keys
@@ -64,17 +71,18 @@ Never commit keys. `.env` is git-ignored.
 ## Project layout
 
 ```
-public/         web app (index.html, styles.css, app.js)
-api/plan.js     POST /api/plan – runs the workflow
-api/essentials.js  GET /api/essentials – item list + mode
-lib/            essentials, sample catalog, Kroger client, matcher agent, optimizer, pipeline
-test/           node:test tests
-dev-server.js   local dev server (mirrors Vercel)
+app/page.js               the web app (start, agents, options, cart screens)
+app/api/plan/route.js     POST /api/plan – runs the workflow (directly or via n8n)
+app/api/essentials/       GET  – item list + data mode
+app/api/status/           GET  – which keys are set (found/missing only)
+app/api/livecheck/        GET  – runs one real store lookup
+lib/                      essentials, sample catalog, Kroger client, matcher agent, optimizer, pipeline
+n8n/                      importable n8n workflow + setup guide
+test/                     node:test tests
 ```
 
 ## Roadmap
 
-- n8n workflow version of the pipeline for visual orchestration
 - Compare by price per unit (e.g. per lb), not just price per package
 - More store chains beyond the Kroger family
 - Send the chosen cart to the store or an Instacart shopping list

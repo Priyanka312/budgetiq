@@ -1,6 +1,7 @@
 // POST /api/plan — runs the BudgetIQ workflow and returns cart options.
 // If N8N_WEBHOOK_URL is set, the request is routed through the n8n workflow,
-// which calls back here with the x-budgetiq-direct header. If n8n fails, we run directly.
+// which calls back here with the x-budgetiq-direct header (value: N8N_SHARED_SECRET, or 1).
+// If n8n fails or times out, we run the workflow directly so the site keeps working.
 import { runPlan, InputError } from '../../../lib/pipeline.js';
 
 export const dynamic = 'force-dynamic';
@@ -31,9 +32,14 @@ async function viaN8n(body) {
 }
 
 export async function POST(request) {
-  const direct = request.headers.get('x-budgetiq-direct') === '1';
+  // n8n calls back with this header so the request isn't sent to n8n again.
+  // With N8N_SHARED_SECRET set, only n8n (which knows the secret) can skip the rate limit.
+  const secret = process.env.N8N_SHARED_SECRET;
+  const hdr = request.headers.get('x-budgetiq-direct');
+  const direct = Boolean(hdr) && (secret ? hdr === secret : hdr === '1');
+  const trusted = direct && Boolean(secret);
   const ip = (request.headers.get('x-forwarded-for') || 'local').split(',')[0].trim();
-  if (!direct && limited(ip)) {
+  if (!trusted && limited(ip)) {
     return Response.json({ error: 'Too many searches for now. Please try again in an hour.' }, { status: 429 });
   }
 

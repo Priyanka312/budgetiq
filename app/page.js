@@ -252,7 +252,7 @@ export default function Home() {
               {formError && <p className="error" role="alert">{formError}</p>}
               <button type="submit" className="btn-main">Find best options <Arrow /></button>
               <p className="muted small">
-                {mode?.prices === 'live' ? 'No sign-up. Real prices from nearby Kroger stores.' : 'No sign-up. Trial mode: prices are realistic samples, not live store prices.'}
+                {!mode ? 'No sign-up needed.' : mode.prices === 'live' ? 'No sign-up. Real prices from nearby Kroger stores.' : 'No sign-up. Trial mode: prices are realistic samples, not live store prices.'}
               </p>
             </aside>
           </form>
