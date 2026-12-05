@@ -82,7 +82,9 @@
   fetch('/api/essentials').then((r) => r.json()).then((j) => {
     state.mode = j.mode;
     renderGroups(j.groups);
-    if (j.mode.prices === 'sample') $('modeNote').textContent = 'No sign-up. Trial mode: prices are realistic samples, not live store prices.';
+    $('modeNote').textContent = j.mode.prices === 'live'
+      ? 'No sign-up. Live prices from Kroger-family stores near your ZIP; sample prices elsewhere.'
+      : 'No sign-up. Trial mode: prices are realistic samples, not live store prices.';
   }).catch(() => { $('groups').innerHTML = '<p class="error">Could not load the item list. Please refresh.</p>'; });
 
   // ---------- agents screen ----------
@@ -173,9 +175,11 @@
     } else {
       $('resultTitle').textContent = 'No store near you carries everything on your list.';
     }
-    $('resultSub').textContent = sample
-      ? 'Trial mode: realistic sample prices from sample stores. Live store prices come once the store connection is switched on.'
-      : 'Live prices from stores near you. Delivery fees are estimates.';
+    $('resultSub').textContent = r.mode.fallback
+      ? `No Kroger-family store was found near ${r.request.zip}, so these are sample prices. Try a ZIP near a Kroger, Ralphs, Fred Meyer or Harris Teeter for live prices.`
+      : sample
+        ? 'Trial mode: realistic sample prices from sample stores.'
+        : 'Live prices from stores near you. Delivery fees are estimates.';
 
     const cards = list.map((o, i) => `
       <button type="button" class="opt ${esc(o.kind)}" data-i="${i}" aria-pressed="${i === state.selected}">
