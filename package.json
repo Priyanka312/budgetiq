@@ -1,11 +1,18 @@
 {
   "name": "budgetiq",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "AI agents build the best grocery cart within your budget.",
   "type": "module",
   "scripts": {
-    "dev": "node dev-server.js",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "next": "^16.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   }
 }
